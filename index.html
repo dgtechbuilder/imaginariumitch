@@ -64,91 +64,16 @@
             color: #fff;
         }
 
-        /* ── Safari landscape background (CSS art approximating the Figma illustration) ── */
-        .scene-bg {
-            position: absolute;
-            inset: 0;
-            pointer-events: none;
-
-            /* Sky gradient */
-            background:
-                /* Moon / sun glow at center-top */
-                radial-gradient(ellipse 240px 240px at 50% 30%,
-                    rgba(255,255,220,0.95) 0%,
-                    rgba(255,248,180,0.6) 18%,
-                    rgba(255,240,120,0.2) 38%,
-                    transparent 55%
-                ),
-                /* Distant mountains haze */
-                radial-gradient(ellipse 70% 30% at 50% 52%,
-                    rgba(130,170,110,0.5) 0%,
-                    transparent 70%
-                ),
-                /* Sky */
-                linear-gradient(180deg,
-                    #1a4a8a 0%,
-                    #2b6db8 18%,
-                    #4a9fd4 36%,
-                    #6ab8d8 44%,
-                    /* Canopy / tree-line */
-                    #2c5c1e 48%,
-                    #3a7228 52%,
-                    #4a8830 56%,
-                    /* Ground / path */
-                    #7a6535 65%,
-                    #9b8040 72%,
-                    #8a6e38 80%,
-                    #6b5430 90%,
-                    #4a3820 100%
-                );
+        /* ── Per-screen background images ── */
+        #landing-screen {
+            background: url('TemplateData/bg-landing.png') center/cover no-repeat;
         }
-
-        /* Rock / termite mound silhouettes via pseudo-elements */
-        .scene-bg::before {
-            content: '';
-            position: absolute;
-            inset: 0;
-            background:
-                /* Left cluster */
-                radial-gradient(ellipse 80px 160px at 12% 70%, rgba(100,72,30,0.8) 0%, transparent 70%),
-                radial-gradient(ellipse 55px 120px at 20% 65%, rgba(120,88,40,0.7) 0%, transparent 65%),
-                /* Right cluster */
-                radial-gradient(ellipse 70px 150px at 85% 68%, rgba(100,72,30,0.8) 0%, transparent 70%),
-                radial-gradient(ellipse 50px 110px at 78% 64%, rgba(120,88,40,0.7) 0%, transparent 65%),
-                /* Crystal formations center */
-                radial-gradient(ellipse 30px 80px at 44% 60%, rgba(200,220,240,0.4) 0%, transparent 70%),
-                radial-gradient(ellipse 20px 60px at 50% 62%, rgba(220,235,250,0.5) 0%, transparent 60%),
-                radial-gradient(ellipse 25px 70px at 56% 61%, rgba(200,220,240,0.35) 0%, transparent 65%),
-                /* Path highlight */
-                linear-gradient(to bottom, transparent 55%, rgba(180,140,70,0.3) 65%, rgba(150,110,50,0.5) 80%, rgba(100,75,35,0.6) 100%);
+        #onboarding-screen {
+            background: url('TemplateData/bg-onboarding.png') center/cover no-repeat;
         }
-
-        /* Tree canopy silhouettes */
-        .scene-bg::after {
-            content: '';
-            position: absolute;
-            inset: 0;
-            background:
-                /* Left trees */
-                radial-gradient(ellipse 90px 80px at 8% 42%, rgba(30,70,20,0.9) 0%, rgba(40,85,25,0.6) 50%, transparent 80%),
-                radial-gradient(ellipse 70px 60px at 22% 40%, rgba(35,75,22,0.85) 0%, transparent 75%),
-                /* Right trees */
-                radial-gradient(ellipse 90px 80px at 92% 43%, rgba(30,70,20,0.9) 0%, rgba(40,85,25,0.6) 50%, transparent 80%),
-                radial-gradient(ellipse 75px 65px at 78% 41%, rgba(35,75,22,0.85) 0%, transparent 75%),
-                /* Center background trees */
-                radial-gradient(ellipse 50px 45px at 35% 47%, rgba(35,65,20,0.7) 0%, transparent 70%),
-                radial-gradient(ellipse 50px 45px at 65% 47%, rgba(35,65,20,0.7) 0%, transparent 70%);
+        #loading-overlay {
+            background: url('TemplateData/bg-loading.png') center/cover no-repeat;
         }
-
-        /* Dark overlays for different screens */
-        .scene-overlay {
-            position: absolute;
-            inset: 0;
-            pointer-events: none;
-        }
-        .scene-overlay--light  { background: rgba(0,0,0,0.18); }
-        .scene-overlay--medium { background: rgba(0,0,0,0.45); }
-        .scene-overlay--dark   { background: rgba(0,0,0,0.62); }
 
         /* ── Shared screen container ── */
         .screen {
@@ -192,9 +117,7 @@
         /* ── ═══════════════════════════════════════
                SCREEN 1 — LANDING
            ═══════════════════════════════════════ ── */
-        #landing-screen {
-            z-index: 30;
-        }
+        #landing-screen { z-index: 30; }
 
         .landing-nav {
             position: absolute;
@@ -392,44 +315,36 @@
             text-align: center;
         }
 
-        .game-subtitle {
-            font-family: 'Fredoka', sans-serif;
+        #loading-status {
+            font-family: 'Poppins', sans-serif;
+            font-size: 1rem;
             font-weight: 600;
-            font-size: clamp(20px, 3.5vw, 42px);
+            letter-spacing: 0.06em;
             color: #fff;
-            margin: 0 0 28px;
-            letter-spacing: 0.04em;
+            text-shadow: 0 1px 6px rgba(0,0,0,0.7);
+            margin-bottom: 6px;
         }
 
+        /* Chunky game-style progress bar matching the Figma design */
         .progress-track {
-            width: min(420px, 80vw);
-            height: 3px;
-            background: rgba(255,255,255,0.12);
-            border-radius: 2px;
-            overflow: hidden;
+            width: min(580px, 78vw);
+            height: 44px;
+            background: linear-gradient(180deg, #091d6e 0%, #1535b8 45%, #091d6e 100%);
+            border: 3px solid rgba(140,180,255,0.85);
+            border-radius: 22px;
+            padding: 5px 6px;
+            box-shadow:
+                0 0 24px rgba(40,100,255,0.45),
+                inset 0 2px 6px rgba(0,0,80,0.6);
         }
 
         #progress-fill {
             height: 100%;
             width: 0%;
-            background: linear-gradient(90deg, #ffd737, #ffe57d, #ffd737);
-            background-size: 200% 100%;
-            border-radius: 2px;
+            background: linear-gradient(180deg, #ffe566 0%, #ffc200 38%, #e08000 72%, #ffc200 100%);
+            border-radius: 16px;
             transition: width 0.28s ease;
-            animation: shimmer 2s linear infinite;
-        }
-
-        @keyframes shimmer {
-            0%   { background-position: 200% 0 }
-            100% { background-position: -200% 0 }
-        }
-
-        #loading-status {
-            font-family: 'Poppins', sans-serif;
-            font-size: 0.75rem;
-            letter-spacing: 0.1em;
-            color: rgba(255,255,255,0.38);
-            margin-top: 12px;
+            box-shadow: 0 0 12px rgba(255,190,0,0.55);
         }
 
         /* Slow-connection banner */
@@ -575,9 +490,6 @@
 
     <!-- ── Screen 1: Landing ── -->
     <div id="landing-screen" class="screen">
-        <div class="scene-bg"></div>
-        <div class="scene-overlay scene-overlay--light"></div>
-
         <nav class="landing-nav" aria-label="Site navigation">
             <a href="#game-info">Game Info</a>
             <a href="#about">About</a>
@@ -594,9 +506,6 @@
 
     <!-- ── Screen 2: Onboarding form ── -->
     <div id="onboarding-screen" class="screen screen--hidden">
-        <div class="scene-bg"></div>
-        <div class="scene-overlay scene-overlay--dark"></div>
-
         <div class="onboarding-card" role="main">
             <h2>Let's Get Set Up</h2>
             <form id="onboarding-form" novalidate>
@@ -682,16 +591,12 @@
 
     <!-- ── Screen 3: Loading / progress ── -->
     <div id="loading-overlay" class="screen screen--hidden">
-        <div class="scene-bg"></div>
-        <div class="scene-overlay scene-overlay--medium"></div>
-
         <div class="loading-content">
             <h1 class="game-title" aria-label="Imaginarium">Imaginarium</h1>
-            <p class="game-subtitle">Complete Story</p>
+            <p id="loading-status">Loading&hellip;</p>
             <div class="progress-track" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100">
                 <div id="progress-fill"></div>
             </div>
-            <p id="loading-status">Loading&hellip;</p>
         </div>
     </div>
 
