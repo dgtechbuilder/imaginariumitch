@@ -42,3 +42,4 @@ npm-debug.log*
 .playwright-mcp/
 test-*.png
 v2-*.png
+qa-*.png
