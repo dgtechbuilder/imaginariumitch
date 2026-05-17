@@ -41,3 +41,4 @@ npm-debug.log*
 # Playwright test artifacts
 .playwright-mcp/
 test-*.png
+v2-*.png
