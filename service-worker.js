@@ -1,5 +1,5 @@
 // Cache version — increment this string when deploying a new build to bust old caches
-var CACHE_NAME = 'fullcomposite-v1';
+var CACHE_NAME = 'imaginarium-v2';
 
 // Skip waiting so a newly installed SW takes over immediately on next navigation
 self.addEventListener('install', function(event) {
@@ -23,10 +23,9 @@ self.addEventListener('activate', function(event) {
 self.addEventListener('fetch', function(event) {
     var url = new URL(event.request.url);
 
-    // Cache-first for large, stable build assets — saves the full 87 MB re-download on repeat visits.
-    // Top-level .catch() ensures any Cache API failure (e.g. storage quota exceeded on first load)
-    // falls back to a direct network fetch rather than propagating as net::ERR_FAILED.
-    if (url.pathname.startsWith('/Build/')) {
+    // Cache-first for large stable assets: Unity build files + onboarding background images.
+    // Top-level .catch() ensures any Cache API failure falls back to network.
+    if (url.pathname.startsWith('/Build/') || url.pathname.startsWith('/TemplateData/bg-')) {
         event.respondWith(
             caches.open(CACHE_NAME).then(function(cache) {
                 return cache.match(event.request).then(function(cached) {

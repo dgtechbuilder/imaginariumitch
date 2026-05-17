@@ -47,6 +47,7 @@ jobs:
           node-version: '20'
 
       - name: Upload source maps to Sentry
+        continue-on-error: true
         env:
           SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
           SENTRY_ORG: kunta-content
