@@ -37,3 +37,8 @@ npm-debug.log*
 # Claude Code / MCP
 .claude/auth.json
 .claude/*.key
+
+# Playwright test artifacts
+.playwright-mcp/
+test-*.png
+v2-*.png

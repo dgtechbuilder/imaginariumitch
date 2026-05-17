@@ -3,14 +3,13 @@
 <head>
     <meta charset="utf-8">
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
-    <title>FullComposite | ImagineAfrica</title>
+    <title>Imaginarium | ImagineAfrica</title>
 
-    <!-- Viewport — user-scalable omitted intentionally for accessibility (WCAG 1.4.4) -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="FullComposite — an interactive experience by ImagineAfrica">
+    <meta name="description" content="Imaginarium — Complete Story. An interactive experience by ImagineAfrica">
 
     <!-- Open Graph -->
-    <meta property="og:title" content="FullComposite">
+    <meta property="og:title" content="Imaginarium">
     <meta property="og:description" content="An interactive experience by ImagineAfrica">
     <meta property="og:image" content="https://imagineafrica.site/TemplateData/webmemd-icon.png">
     <meta property="og:url" content="https://imagineafrica.site">
@@ -18,15 +17,20 @@
 
     <!-- Twitter Card -->
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="FullComposite">
+    <meta name="twitter:title" content="Imaginarium">
     <meta name="twitter:description" content="An interactive experience by ImagineAfrica">
     <meta name="twitter:image" content="https://imagineafrica.site/TemplateData/webmemd-icon.png">
 
     <link rel="icon" type="image/png" href="TemplateData/webmemd-icon.png">
 
+    <!-- Fonts: Fredoka (game titles/buttons) + Poppins (form labels/inputs) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+
     <script src="https://cdn.mxpnl.com/libs/mixpanel-2-latest.min.js"></script>
 
-    <!-- Sentry error monitoring — async so it doesn't block initial parse/render -->
+    <!-- Sentry — async, non-blocking -->
     <script>
       function _sentryInit() {
         Sentry.init({
@@ -46,6 +50,7 @@
     ></script>
 
     <style>
+        /* ── Reset & base ── */
         *, *::before, *::after { box-sizing: border-box; }
 
         html, body {
@@ -54,68 +59,321 @@
             width: 100%;
             height: 100%;
             overflow: hidden;
-            background: #231F20;
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-            color: #e8e0d4;
+            background: #0d1f35;
+            font-family: 'Poppins', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            color: #fff;
         }
 
-        #unity-canvas {
-            display: block;
-            width: 100vw;
-            height: 100vh;
-            background: #231F20;
+        /* ── Per-screen background images ── */
+        #landing-screen {
+            background: url('TemplateData/bg-landing.png') center/cover no-repeat;
         }
-
-        /* ── Loading overlay ── */
+        #onboarding-screen {
+            background: url('TemplateData/bg-onboarding.png') center/cover no-repeat;
+        }
         #loading-overlay {
+            background: url('TemplateData/bg-loading.png') center/cover no-repeat;
+        }
+
+        /* ── Shared screen container ── */
+        .screen {
             position: fixed;
             inset: 0;
-            background: #231F20;
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            z-index: 100;
-            transition: opacity 0.6s ease;
+            z-index: 10;
+            overflow: hidden;
         }
-        #loading-overlay.fade-out {
-            opacity: 0;
-            pointer-events: none;
+        .screen--hidden {
+            display: none;
         }
 
-        .loading-logo {
-            width: 72px;
-            height: 72px;
-            margin-bottom: 28px;
-            opacity: 0.85;
+        /* ── Transition system ── */
+        .screen--fade-in  { animation: fadeIn 0.55s ease forwards; }
+        .screen--fade-out { animation: fadeOut 0.45s ease forwards; }
+
+        @keyframes fadeIn  { from { opacity: 0 } to { opacity: 1 } }
+        @keyframes fadeOut { from { opacity: 1 } to { opacity: 0 } }
+
+        /* ── Game title (Imaginarium) ── */
+        .game-title {
+            font-family: 'Fredoka', sans-serif;
+            font-weight: 700;
+            font-size: clamp(56px, 10vw, 130px);
+            margin: 0;
+            line-height: 1;
+            background: linear-gradient(180deg, #ffd737 0%, #ffe57d 55%, #ffb800 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: 0.02em;
+            text-align: center;
+            /* text-shadow via filter since fill is transparent */
+            filter: drop-shadow(0 3px 12px rgba(200,120,0,0.45));
         }
-        .loading-title {
-            font-size: 0.95rem;
-            letter-spacing: 0.18em;
-            text-transform: uppercase;
-            font-weight: 300;
-            margin-bottom: 28px;
-            color: #e8e0d4;
+
+        /* ── ═══════════════════════════════════════
+               SCREEN 1 — LANDING
+           ═══════════════════════════════════════ ── */
+        #landing-screen { z-index: 30; }
+
+        .landing-nav {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: clamp(20px, 4vw, 48px);
+            padding: 20px 32px;
         }
+
+        .landing-nav a {
+            font-family: 'Poppins', sans-serif;
+            font-size: clamp(13px, 1.6vw, 18px);
+            font-weight: 500;
+            color: rgba(255,255,255,0.9);
+            text-decoration: none;
+            letter-spacing: 0.04em;
+            transition: color 0.2s;
+        }
+        .landing-nav a:hover { color: #ffd737; }
+
+        .landing-content {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 40px;
+            position: relative;
+            z-index: 1;
+            padding: 0 24px;
+        }
+
+        .btn-get-started {
+            font-family: 'Fredoka', sans-serif;
+            font-weight: 700;
+            font-size: clamp(22px, 3vw, 32px);
+            color: #fff;
+            background: rgba(255,255,255,0.08);
+            border: 2.5px solid rgba(255,255,255,0.9);
+            border-radius: 32px;
+            padding: 18px 52px;
+            cursor: pointer;
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+            transition: background 0.22s, transform 0.15s, box-shadow 0.22s;
+            letter-spacing: 0.02em;
+        }
+        .btn-get-started:hover {
+            background: rgba(255,255,255,0.18);
+            box-shadow: 0 0 28px rgba(255,255,255,0.2);
+            transform: translateY(-2px);
+        }
+        .btn-get-started:active { transform: translateY(0); }
+
+        /* ── ═══════════════════════════════════════
+               SCREEN 2 — ONBOARDING FORM
+           ═══════════════════════════════════════ ── */
+        #onboarding-screen {
+            z-index: 20;
+        }
+
+        .onboarding-card {
+            position: relative;
+            z-index: 1;
+            width: min(560px, calc(100vw - 40px));
+            background: rgba(179,146,17,0.38);
+            border: 3.5px solid rgba(255,215,55,0.48);
+            border-radius: 18px;
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            padding: clamp(24px, 4vw, 36px) clamp(24px, 4vw, 38px);
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            max-height: calc(100vh - 60px);
+            overflow-y: auto;
+            /* Thin custom scrollbar */
+            scrollbar-width: thin;
+            scrollbar-color: rgba(255,215,55,0.4) transparent;
+        }
+
+        .onboarding-card h2 {
+            font-family: 'Fredoka', sans-serif;
+            font-weight: 700;
+            font-size: clamp(22px, 3.5vw, 28px);
+            text-align: center;
+            margin: 0;
+            color: #fff;
+        }
+
+        .field-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .field-group label {
+            font-family: 'Poppins', sans-serif;
+            font-weight: 600;
+            font-size: 15px;
+            color: #fff;
+        }
+
+        .field-input,
+        .field-select {
+            width: 100%;
+            height: 46px;
+            background: rgba(255,255,255,0.07);
+            border: 1.5px solid rgba(255,255,255,0.15);
+            border-radius: 8px;
+            padding: 0 14px;
+            font-family: 'Poppins', sans-serif;
+            font-size: 14px;
+            font-weight: 500;
+            color: #fff;
+            outline: none;
+            transition: border-color 0.2s, background 0.2s;
+            appearance: none;
+            -webkit-appearance: none;
+        }
+
+        .field-input::placeholder { color: rgba(255,255,255,0.42); }
+
+        .field-input:focus,
+        .field-select:focus {
+            border-color: rgba(255,215,55,0.7);
+            background: rgba(255,255,255,0.12);
+        }
+
+        /* Invalid state shown only after first submission attempt */
+        .form-submitted .field-input:invalid,
+        .form-submitted .field-select:invalid {
+            border-color: rgba(255,90,90,0.8);
+        }
+
+        .field-select {
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='rgba(255,255,255,0.6)' stroke-width='1.8' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 14px center;
+            padding-right: 38px;
+            cursor: pointer;
+        }
+
+        /* Style native select options (limited cross-browser, best effort) */
+        .field-select option {
+            background: #1a3a60;
+            color: #fff;
+        }
+
+        .field-error {
+            font-size: 12px;
+            color: rgba(255,120,120,0.95);
+            font-family: 'Poppins', sans-serif;
+            display: none;
+        }
+        .form-submitted .field-input:invalid ~ .field-error,
+        .form-submitted .field-select:invalid ~ .field-error {
+            display: block;
+        }
+
+        .btn-done {
+            align-self: center;
+            font-family: 'Fredoka', sans-serif;
+            font-weight: 700;
+            font-size: clamp(18px, 2.5vw, 24px);
+            color: #fff;
+            background: linear-gradient(180deg, #2386ea 0%, #30c3f8 100%);
+            border: 2px solid rgba(255,255,255,0.5);
+            border-radius: 10px;
+            padding: 8px 52px;
+            cursor: pointer;
+            transition: filter 0.2s, transform 0.15s;
+            margin-top: 4px;
+        }
+        .btn-done:hover  { filter: brightness(1.12); transform: translateY(-1px); }
+        .btn-done:active { transform: translateY(0); filter: brightness(0.95); }
+
+        /* ── ═══════════════════════════════════════
+               SCREEN 3 — LOADING / PROGRESS
+           ═══════════════════════════════════════ ── */
+        #loading-overlay {
+            z-index: 15;
+        }
+
+        .loading-content {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            position: relative;
+            z-index: 1;
+            padding: 0 24px;
+            text-align: center;
+        }
+
+        #loading-status {
+            font-family: 'Poppins', sans-serif;
+            font-size: 1rem;
+            font-weight: 600;
+            letter-spacing: 0.06em;
+            color: #fff;
+            text-shadow: 0 1px 6px rgba(0,0,0,0.7);
+            margin-bottom: 6px;
+        }
+
+        /* Chunky game-style progress bar matching the Figma design */
         .progress-track {
-            width: min(300px, 75vw);
-            height: 2px;
-            background: rgba(255,255,255,0.1);
-            border-radius: 1px;
-            overflow: hidden;
-            margin-bottom: 14px;
+            width: min(580px, 78vw);
+            height: 44px;
+            background: linear-gradient(180deg, #091d6e 0%, #1535b8 45%, #091d6e 100%);
+            border: 3px solid rgba(140,180,255,0.85);
+            border-radius: 22px;
+            padding: 5px 6px;
+            box-shadow:
+                0 0 24px rgba(40,100,255,0.45),
+                inset 0 2px 6px rgba(0,0,80,0.6);
         }
+
         #progress-fill {
             height: 100%;
             width: 0%;
-            background: linear-gradient(90deg, #b8925a, #e8c97a);
-            border-radius: 1px;
-            transition: width 0.25s ease;
+            background: linear-gradient(180deg, #ffe566 0%, #ffc200 38%, #e08000 72%, #ffc200 100%);
+            border-radius: 16px;
+            transition: width 0.28s ease;
+            box-shadow: 0 0 12px rgba(255,190,0,0.55);
         }
-        #loading-status {
-            font-size: 0.72rem;
-            letter-spacing: 0.1em;
-            color: rgba(255,255,255,0.35);
+
+        /* Slow-connection banner */
+        #slow-banner {
+            position: fixed;
+            bottom: 28px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0,0,0,0.55);
+            border: 1px solid rgba(255,255,255,0.18);
+            border-radius: 8px;
+            padding: 10px 20px;
+            font-size: 0.75rem;
+            color: rgba(255,255,255,0.6);
+            display: none;
+            white-space: nowrap;
+            z-index: 50;
+        }
+        #slow-banner.visible { display: block; }
+
+        /* ── Unity canvas ── */
+        #unity-canvas {
+            display: block;
+            width: 100vw;
+            height: 100vh;
+            background: #0d1f35;
+            position: fixed;
+            inset: 0;
+            z-index: 1;
         }
 
         /* ── Error screen ── */
@@ -123,7 +381,7 @@
             display: none;
             position: fixed;
             inset: 0;
-            background: #231F20;
+            background: #0d1f35;
             flex-direction: column;
             align-items: center;
             justify-content: center;
@@ -134,37 +392,39 @@
         #error-screen.visible { display: flex; }
 
         .error-heading {
-            font-size: 1rem;
-            font-weight: 400;
-            margin-bottom: 12px;
+            font-family: 'Fredoka', sans-serif;
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 14px;
         }
         #error-detail {
-            font-size: 0.8rem;
+            font-size: 0.82rem;
             line-height: 1.7;
             max-width: 500px;
-            color: rgba(255,255,255,0.75);
+            color: rgba(255,255,255,0.65);
             margin-bottom: 28px;
             white-space: pre-wrap;
         }
         .btn-retry {
+            font-family: 'Poppins', sans-serif;
             background: transparent;
-            border: 1px solid rgba(255,255,255,0.22);
+            border: 1px solid rgba(255,255,255,0.28);
             color: #e8e0d4;
-            padding: 9px 22px;
-            font-size: 0.8rem;
-            letter-spacing: 0.1em;
+            padding: 10px 24px;
+            font-size: 0.82rem;
+            letter-spacing: 0.08em;
             cursor: pointer;
-            border-radius: 2px;
+            border-radius: 6px;
             transition: border-color 0.2s;
         }
-        .btn-retry:hover { border-color: rgba(255,255,255,0.55); }
+        .btn-retry:hover { border-color: rgba(255,255,255,0.6); }
 
         /* ── Unsupported browser screen ── */
         #unsupported-screen {
             display: none;
             position: fixed;
             inset: 0;
-            background: #231F20;
+            background: #0d1f35;
             flex-direction: column;
             align-items: center;
             justify-content: center;
@@ -175,35 +435,40 @@
         #unsupported-screen.visible { display: flex; }
 
         .unsupported-heading {
-            font-size: 1rem;
-            font-weight: 400;
+            font-family: 'Fredoka', sans-serif;
+            font-size: 1.2rem;
+            font-weight: 600;
             margin-bottom: 12px;
         }
         .unsupported-body {
-            font-size: 0.8rem;
+            font-size: 0.82rem;
             line-height: 1.7;
             max-width: 420px;
-            color: rgba(255,255,255,0.45);
+            color: rgba(255,255,255,0.48);
             margin-bottom: 24px;
         }
-        .browser-links {
-            display: flex;
-            gap: 16px;
-        }
+        .browser-links { display: flex; gap: 18px; }
         .browser-links a {
-            color: #c5a05a;
-            font-size: 0.78rem;
+            color: #ffd737;
+            font-size: 0.8rem;
             text-decoration: none;
             border-bottom: 1px solid transparent;
             transition: border-color 0.2s;
         }
-        .browser-links a:hover { border-color: #c5a05a; }
+        .browser-links a:hover { border-color: #ffd737; }
+
+        /* ── Responsive adjustments ── */
+        @media (max-width: 480px) {
+            .landing-nav { gap: 18px; }
+            .onboarding-card { border-radius: 14px; }
+            .btn-get-started { padding: 16px 38px; }
+        }
     </style>
 </head>
 <body>
 
-    <!-- Unsupported browser -->
-    <div id="unsupported-screen">
+    <!-- ── Unsupported browser ── -->
+    <div id="unsupported-screen" role="alert">
         <p class="unsupported-heading">Browser not supported</p>
         <p class="unsupported-body">
             This experience requires WebGL2, which is not available in your current browser.
@@ -216,55 +481,209 @@
         </div>
     </div>
 
-    <!-- Runtime error -->
-    <div id="error-screen">
+    <!-- ── Runtime error ── -->
+    <div id="error-screen" role="alert">
         <p class="error-heading">Something went wrong</p>
         <p id="error-detail"></p>
         <button class="btn-retry" onclick="window.location.reload()">Try again</button>
     </div>
 
-    <!-- Loading overlay -->
-    <div id="loading-overlay">
-        <img class="loading-logo" src="TemplateData/webmemd-icon.png" alt="">
-        <p class="loading-title">FullComposite</p>
-        <div class="progress-track">
-            <div id="progress-fill"></div>
+    <!-- ── Screen 1: Landing ── -->
+    <div id="landing-screen" class="screen">
+        <nav class="landing-nav" aria-label="Site navigation">
+            <a href="#game-info">Game Info</a>
+            <a href="#about">About</a>
+            <a href="#marketplace">Marketplace</a>
+        </nav>
+
+        <div class="landing-content">
+            <h1 class="game-title" aria-label="Imaginarium">Imaginarium</h1>
+            <button id="get-started-btn" class="btn-get-started" aria-label="Get Started — begin onboarding">
+                Get Started
+            </button>
         </div>
-        <p id="loading-status">Loading&hellip;</p>
     </div>
 
-    <canvas id="unity-canvas" tabindex="-1"></canvas>
+    <!-- ── Screen 2: Onboarding form ── -->
+    <div id="onboarding-screen" class="screen screen--hidden">
+        <div class="onboarding-card" role="main">
+            <h2>Let's Get Set Up</h2>
+            <form id="onboarding-form" novalidate>
+                <div class="field-group">
+                    <label for="field-name">Name</label>
+                    <input
+                        id="field-name" name="name" type="text"
+                        class="field-input" placeholder="Enter your name"
+                        required minlength="2" maxlength="80"
+                        autocomplete="given-name"
+                    >
+                    <span class="field-error">Please enter your name (at least 2 characters).</span>
+                </div>
+
+                <div class="field-group">
+                    <label for="field-country">Country</label>
+                    <select id="field-country" name="country" class="field-select" required>
+                        <option value="">Select your country</option>
+                        <option>Afghanistan</option><option>Albania</option><option>Algeria</option>
+                        <option>Angola</option><option>Argentina</option><option>Australia</option>
+                        <option>Austria</option><option>Bangladesh</option><option>Belgium</option>
+                        <option>Benin</option><option>Bolivia</option><option>Botswana</option>
+                        <option>Brazil</option><option>Burkina Faso</option><option>Cameroon</option>
+                        <option>Canada</option><option>Chad</option><option>Chile</option>
+                        <option>China</option><option>Colombia</option><option>Congo (DRC)</option>
+                        <option>Congo (Republic)</option><option>Côte d'Ivoire</option>
+                        <option>Croatia</option><option>Czech Republic</option><option>Denmark</option>
+                        <option>Egypt</option><option>Ethiopia</option><option>Finland</option>
+                        <option>France</option><option>Germany</option><option>Ghana</option>
+                        <option>Greece</option><option>Guinea</option><option>Hungary</option>
+                        <option>India</option><option>Indonesia</option><option>Iran</option>
+                        <option>Iraq</option><option>Ireland</option><option>Israel</option>
+                        <option>Italy</option><option>Japan</option><option>Jordan</option>
+                        <option>Kazakhstan</option><option>Kenya</option><option>Libya</option>
+                        <option>Madagascar</option><option>Malawi</option><option>Malaysia</option>
+                        <option>Mali</option><option>Mexico</option><option>Morocco</option>
+                        <option>Mozambique</option><option>Namibia</option><option>Netherlands</option>
+                        <option>New Zealand</option><option>Niger</option><option>Nigeria</option>
+                        <option>Norway</option><option>Pakistan</option><option>Peru</option>
+                        <option>Philippines</option><option>Poland</option><option>Portugal</option>
+                        <option>Romania</option><option>Russia</option><option>Rwanda</option>
+                        <option>Saudi Arabia</option><option>Senegal</option><option>Sierra Leone</option>
+                        <option>Somalia</option><option>South Africa</option><option>South Korea</option>
+                        <option>South Sudan</option><option>Spain</option><option>Sudan</option>
+                        <option>Sweden</option><option>Switzerland</option><option>Tanzania</option>
+                        <option>Thailand</option><option>Togo</option><option>Tunisia</option>
+                        <option>Turkey</option><option>Uganda</option><option>Ukraine</option>
+                        <option>United Kingdom</option><option>United States</option>
+                        <option>Venezuela</option><option>Vietnam</option><option>Yemen</option>
+                        <option>Zambia</option><option>Zimbabwe</option>
+                        <option>Other</option>
+                    </select>
+                    <span class="field-error">Please select your country.</span>
+                </div>
+
+                <div class="field-group">
+                    <label for="field-gender">Gender</label>
+                    <select id="field-gender" name="gender" class="field-select" required>
+                        <option value="">Select your gender</option>
+                        <option value="male">Male</option>
+                        <option value="female">Female</option>
+                        <option value="non-binary">Non-binary</option>
+                        <option value="prefer-not-to-say">Prefer not to say</option>
+                    </select>
+                    <span class="field-error">Please select your gender.</span>
+                </div>
+
+                <div class="field-group">
+                    <label for="field-age">Age</label>
+                    <input
+                        id="field-age" name="age" type="number"
+                        class="field-input" placeholder="Enter your age"
+                        required min="1" max="120"
+                        inputmode="numeric"
+                    >
+                    <span class="field-error">Please enter a valid age (1–120).</span>
+                </div>
+
+                <button type="submit" class="btn-done">Done</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ── Screen 3: Loading / progress ── -->
+    <div id="loading-overlay" class="screen screen--hidden">
+        <div class="loading-content">
+            <h1 class="game-title" aria-label="Imaginarium">Imaginarium</h1>
+            <p id="loading-status">Loading&hellip;</p>
+            <div class="progress-track" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100">
+                <div id="progress-fill"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slow connection banner -->
+    <div id="slow-banner">
+        Large game assets downloading (~87 MB) — please stay connected&hellip;
+    </div>
+
+    <!-- Unity canvas — behind all overlays until game is ready -->
+    <canvas id="unity-canvas" tabindex="-1" aria-label="Imaginarium game canvas"></canvas>
 
     <script>
-        mixpanel.init('86511d35930904839c86776c70a24949');
+        // Safe analytics wrapper — no-ops when CDN fails to load
+        var _mp = { track: function() {}, init: function() {} };
+        if (typeof mixpanel !== 'undefined') {
+            mixpanel.init('86511d35930904839c86776c70a24949');
+            _mp = mixpanel;
+        }
 
-        // Service worker — enables cache-first repeat visits
+        // Service worker
         if ('serviceWorker' in navigator) {
             navigator.serviceWorker.register('/service-worker.js').catch(function() {});
         }
 
-        // WebGL2 guard — bail early with a friendly message before loading 87 MB
+        // WebGL2 guard
         var webglSupported = (function() {
-            try {
-                var c = document.createElement('canvas');
-                return !!(c.getContext('webgl2'));
-            } catch (e) {
-                return false;
-            }
+            try { return !!(document.createElement('canvas').getContext('webgl2')); }
+            catch(e) { return false; }
         })();
 
         if (!webglSupported) {
             document.getElementById('unsupported-screen').classList.add('visible');
-            document.getElementById('loading-overlay').style.display = 'none';
-            mixpanel.track('webgl_not_supported', { platform: 'web' });
+            document.getElementById('landing-screen').classList.add('screen--hidden');
+            _mp.track('webgl_not_supported', { platform: 'web' });
         }
 
-        var progressFill  = document.getElementById('progress-fill');
-        var loadingStatus = document.getElementById('loading-status');
-        var loadingOverlay = document.getElementById('loading-overlay');
+        // ── App state ──────────────────────────────
+        var appState = 'landing'; // 'landing' | 'onboarding' | 'loading' | 'game'
+        var unityProgress = 0;
+        var unityLoaded   = false;
+        var loadStartTime = null;
+        var slowTimer     = null;
 
+        var progressFill   = document.getElementById('progress-fill');
+        var loadingStatus  = document.getElementById('loading-status');
+        var progressBar    = progressFill.parentElement;
+        var slowBanner     = document.getElementById('slow-banner');
+
+        // ── Screen transitions ─────────────────────
+        function showScreen(id) {
+            var screens = ['landing-screen', 'onboarding-screen', 'loading-overlay'];
+            screens.forEach(function(sid) {
+                var el = document.getElementById(sid);
+                if (sid === id) {
+                    el.classList.remove('screen--hidden', 'screen--fade-out');
+                    el.classList.add('screen--fade-in');
+                } else {
+                    if (!el.classList.contains('screen--hidden')) {
+                        el.classList.add('screen--fade-out');
+                        (function(elem) {
+                            setTimeout(function() { elem.classList.add('screen--hidden'); }, 480);
+                        })(el);
+                    }
+                }
+            });
+            appState = id === 'landing-screen'    ? 'landing'
+                     : id === 'onboarding-screen'  ? 'onboarding'
+                     : id === 'loading-overlay'    ? 'loading'
+                     : 'game';
+        }
+
+        function hideAllScreens() {
+            ['landing-screen', 'onboarding-screen', 'loading-overlay'].forEach(function(sid) {
+                var el = document.getElementById(sid);
+                el.classList.add('screen--fade-out');
+                setTimeout(function() { el.classList.add('screen--hidden'); }, 480);
+            });
+            appState = 'game';
+        }
+
+        // ── Unity lifecycle callbacks ──────────────
         function onProgress(progress) {
-            progressFill.style.width = Math.round(progress * 100) + '%';
+            unityProgress = progress;
+            if (appState !== 'loading') return;
+            var pct = Math.round(progress * 100);
+            progressFill.style.width = pct + '%';
+            progressBar.setAttribute('aria-valuenow', pct);
             if (progress < 0.4) {
                 loadingStatus.textContent = 'Downloading assets…';
             } else if (progress < 0.9) {
@@ -275,58 +694,78 @@
         }
 
         function onReady() {
-            loadingOverlay.classList.add('fade-out');
-            setTimeout(function() { loadingOverlay.style.display = 'none'; }, 650);
-            mixpanel.track('game_load_completed', {
-                load_duration_ms: Date.now() - loadStartTime,
+            unityLoaded = true;
+            clearTimeout(slowTimer);
+            slowBanner.classList.remove('visible');
+
+            // If we're already on the loading screen, enter game immediately
+            if (appState === 'loading') {
+                progressFill.style.width = '100%';
+                setTimeout(enterGame, 250);
+            }
+            // If form was submitted before load finished, enterGame was already called—noop here.
+
+            _mp.track('game_load_completed', {
+                load_duration_ms: loadStartTime ? Date.now() - loadStartTime : 0,
                 platform: 'web'
             });
         }
 
         function onError(message) {
-            loadingOverlay.style.display = 'none';
+            clearTimeout(slowTimer);
+            slowBanner.classList.remove('visible');
+            ['landing-screen','onboarding-screen','loading-overlay'].forEach(function(sid) {
+                document.getElementById(sid).classList.add('screen--hidden');
+            });
             document.getElementById('error-detail').textContent = message;
             document.getElementById('error-screen').classList.add('visible');
-            mixpanel.track('game_load_failed', { error: message, platform: 'web' });
+            _mp.track('game_load_failed', { error: message, platform: 'web' });
             if (typeof Sentry !== 'undefined') {
-                Sentry.captureMessage(String(message), { level: 'error', tags: { game: 'imaginarium-africa' } });
+                Sentry.captureMessage(String(message), { level: 'error', tags: { game: 'imaginarium' } });
             }
         }
 
-        // Route unhandled JS errors and promise rejections to Sentry
+        function enterGame() {
+            hideAllScreens();
+            if (typeof Sentry !== 'undefined') {
+                Sentry.setTag('game', 'imaginarium');
+            }
+        }
+
+        // Global error handlers
         window.addEventListener('error', function(e) {
             if (typeof Sentry !== 'undefined') {
-                Sentry.captureException(e.error || new Error(e.message), { tags: { game: 'imaginarium-africa' } });
+                Sentry.captureException(e.error || new Error(e.message), { tags: { game: 'imaginarium' } });
             }
         });
         window.addEventListener('unhandledrejection', function(e) {
             if (typeof Sentry !== 'undefined') {
-                Sentry.captureException(e.reason, { tags: { game: 'imaginarium-africa' } });
+                Sentry.captureException(e.reason, { tags: { game: 'imaginarium' } });
             }
         });
 
-        // Only inject the loader when WebGL2 is confirmed available
+        // ── Unity asset preloading ─────────────────
+        // Inject loader immediately so 87 MB assets stream while user reads the landing/form.
+        // Progress and readiness are captured internally; UI is only updated once user reaches
+        // the loading screen.
         if (webglSupported) {
-            var loadStartTime = Date.now();
-            mixpanel.track('game_load_started', { platform: 'web' });
+            loadStartTime = Date.now();
+            _mp.track('game_load_started', { platform: 'web' });
 
             var loaderScript = document.createElement('script');
             loaderScript.src = 'Build/WebGl.loader.js';
             loaderScript.onload = function() {
                 createUnityInstance(document.getElementById('unity-canvas'), {
                     arguments: [],
-                    dataUrl:      'Build/WebGl.data',
-                    frameworkUrl: 'Build/WebGl.framework.js',
-                    codeUrl:      'Build/WebGl.wasm',
+                    dataUrl:            'Build/WebGl.data',
+                    frameworkUrl:       'Build/WebGl.framework.js',
+                    codeUrl:            'Build/WebGl.wasm',
                     streamingAssetsUrl: 'StreamingAssets',
                     companyName:    'ImagineAfrica',
-                    productName:    'FullComposite',
-                    productVersion: '0.1.0',
+                    productName:    'Imaginarium',
+                    productVersion: '0.2.0',
                     devicePixelRatio: 1,
                 }, onProgress).then(function() {
-                    if (typeof Sentry !== 'undefined') {
-                        Sentry.setTag('game', 'imaginarium-africa');
-                    }
                     onReady();
                 }).catch(onError);
             };
@@ -335,6 +774,79 @@
             };
             document.body.appendChild(loaderScript);
         }
+
+        // ── Landing: Get Started ───────────────────
+        document.getElementById('get-started-btn').addEventListener('click', function() {
+            _mp.track('onboarding_started', { platform: 'web' });
+
+            // Restore previously saved profile if returning user
+            var saved = {};
+            try { saved = JSON.parse(localStorage.getItem('imaginarium_profile') || '{}'); } catch(e) {}
+            if (saved.name)    document.getElementById('field-name').value    = saved.name;
+            if (saved.country) document.getElementById('field-country').value = saved.country;
+            if (saved.gender)  document.getElementById('field-gender').value  = saved.gender;
+            if (saved.age)     document.getElementById('field-age').value     = saved.age;
+
+            showScreen('onboarding-screen');
+        });
+
+        // ── Onboarding form submission ─────────────
+        document.getElementById('onboarding-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            var form = e.target;
+
+            // Reveal validation errors
+            form.classList.add('form-submitted');
+
+            // Manual validation (novalidate on form)
+            var name    = form.name.value.trim();
+            var country = form.country.value;
+            var gender  = form.gender.value;
+            var age     = parseInt(form.age.value, 10);
+
+            var valid = name.length >= 2
+                     && country.length > 0
+                     && gender.length > 0
+                     && !isNaN(age) && age >= 1 && age <= 120;
+
+            if (!valid) {
+                // Focus first invalid field
+                var first = form.querySelector(':invalid');
+                if (first) first.focus();
+                return;
+            }
+
+            // Persist profile
+            var profile = { name: name, country: country, gender: gender, age: age };
+            try { localStorage.setItem('imaginarium_profile', JSON.stringify(profile)); } catch(e) {}
+
+            _mp.track('onboarding_completed', {
+                country: country,
+                gender: gender,
+                age_group: age < 18 ? 'under_18' : age < 35 ? '18_34' : age < 55 ? '35_54' : '55_plus',
+                platform: 'web'
+            });
+
+            if (unityLoaded) {
+                // Game already loaded during onboarding — skip straight to game
+                showScreen('loading-overlay');
+                progressFill.style.width = '100%';
+                setTimeout(enterGame, 350);
+            } else {
+                // Show loading screen and let onProgress/onReady handle the rest
+                showScreen('loading-overlay');
+
+                // Sync current progress to UI immediately
+                onProgress(unityProgress);
+
+                // Show slow-connection banner after 12 seconds on loading screen
+                slowTimer = setTimeout(function() {
+                    if (appState === 'loading') {
+                        slowBanner.classList.add('visible');
+                    }
+                }, 12000);
+            }
+        });
     </script>
 </body>
 </html>
