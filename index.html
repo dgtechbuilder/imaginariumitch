@@ -101,7 +101,7 @@
         .game-title {
             font-family: 'Fredoka', sans-serif;
             font-weight: 700;
-            font-size: clamp(56px, 10vw, 130px);
+            font-size: clamp(36px, 13vw, 130px);
             margin: 0;
             line-height: 1;
             background: linear-gradient(180deg, #ffd737 0%, #ffe57d 55%, #ffb800 100%);
@@ -772,6 +772,23 @@
             loaderScript.onerror = function() {
                 onError('Failed to load game engine. Please refresh or try a different browser.');
             };
+
+            // Prevent Unity's keyEventHandlerFunc from calling preventDefault() on any
+            // keyboard event while the onboarding form is active. Unity registers its
+            // handlers at window-level capture phase. By registering our guard here —
+            // before document.body.appendChild(loaderScript) — we are first in the
+            // window-capture queue and stopImmediatePropagation() silences Unity's
+            // handler. This restores Tab navigation, Enter-to-submit, Arrow keys in
+            // <select>, and all other native form behaviour.
+            (function() {
+                function blockUnityInput(e) {
+                    if (appState === 'onboarding') e.stopImmediatePropagation();
+                }
+                window.addEventListener('keydown',  blockUnityInput, { capture: true });
+                window.addEventListener('keypress', blockUnityInput, { capture: true });
+                window.addEventListener('keyup',    blockUnityInput, { capture: true });
+            })();
+
             document.body.appendChild(loaderScript);
         }
 
@@ -831,6 +848,8 @@
                 // Game already loaded during onboarding — skip straight to game
                 showScreen('loading-overlay');
                 progressFill.style.width = '100%';
+                progressBar.setAttribute('aria-valuenow', '100');
+                loadingStatus.textContent = 'Starting…';
                 setTimeout(enterGame, 350);
             } else {
                 // Show loading screen and let onProgress/onReady handle the rest
