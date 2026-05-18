@@ -66,7 +66,7 @@
 
         /* ── Per-screen background images ── */
         #landing-screen {
-            background: url('TemplateData/bg-landing.png') center/cover no-repeat;
+            background: url('TemplateData/Get STarted Background and text Group 2.png') center/cover no-repeat;
         }
         #onboarding-screen {
             background: url('TemplateData/bg-onboarding.png') center/cover no-repeat;
@@ -97,83 +97,28 @@
         @keyframes fadeIn  { from { opacity: 0 } to { opacity: 1 } }
         @keyframes fadeOut { from { opacity: 1 } to { opacity: 0 } }
 
-        /* ── Game title (Imaginarium) ── */
-        .game-title {
-            font-family: 'Fredoka', sans-serif;
-            font-weight: 700;
-            font-size: clamp(36px, 13vw, 130px);
-            margin: 0;
-            line-height: 1;
-            color: #ffd737;
-            letter-spacing: 0.02em;
-            text-align: center;
-            text-shadow:
-                0 2px 0px rgba(80,30,0,0.9),
-                0 4px 18px rgba(200,120,0,0.55);
-        }
-
         /* ── ═══════════════════════════════════════
                SCREEN 1 — LANDING
            ═══════════════════════════════════════ ── */
         #landing-screen { z-index: 30; }
 
-        .landing-nav {
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: clamp(20px, 4vw, 48px);
-            padding: 20px 32px;
-        }
-
-        .landing-nav a {
-            font-family: 'Poppins', sans-serif;
-            font-size: clamp(13px, 1.6vw, 18px);
-            font-weight: 500;
-            color: rgba(255,255,255,0.9);
-            text-decoration: none;
-            letter-spacing: 0.04em;
-            transition: color 0.2s;
-        }
-        .landing-nav a:hover { color: #ffd737; }
-
-        .landing-content {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 40px;
-            position: relative;
-            z-index: 1;
-            padding: 40px 48px;
-            border-radius: 24px;
-            backdrop-filter: blur(8px);
-            -webkit-backdrop-filter: blur(8px);
-        }
-
+        /* Transparent hit-zone positioned over the image's baked-in "Get Started" button */
         .btn-get-started {
-            font-family: 'Fredoka', sans-serif;
-            font-weight: 700;
-            font-size: clamp(22px, 3vw, 32px);
-            color: #fff;
-            background: rgba(255,255,255,0.08);
-            border: 2.5px solid rgba(255,255,255,0.9);
+            position: absolute;
+            top: 63%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: clamp(160px, 14vw, 240px);
+            height: clamp(40px, 5.5vh, 68px);
+            background: transparent;
+            border: none;
             border-radius: 32px;
-            padding: 18px 52px;
             cursor: pointer;
-            backdrop-filter: blur(6px);
-            -webkit-backdrop-filter: blur(6px);
-            transition: background 0.22s, transform 0.15s, box-shadow 0.22s;
-            letter-spacing: 0.02em;
+            transition: background 0.2s;
+            font-size: 0;
         }
-        .btn-get-started:hover {
-            background: rgba(255,255,255,0.18);
-            box-shadow: 0 0 28px rgba(255,255,255,0.2);
-            transform: translateY(-2px);
-        }
-        .btn-get-started:active { transform: translateY(0); }
+        .btn-get-started:hover  { background: rgba(255,255,255,0.12); }
+        .btn-get-started:active { background: rgba(255,255,255,0.22); }
 
         /* ── ═══════════════════════════════════════
                SCREEN 2 — ONBOARDING FORM
@@ -518,18 +463,7 @@
 
     <!-- ── Screen 1: Landing ── -->
     <div id="landing-screen" class="screen">
-        <nav class="landing-nav" aria-label="Site navigation">
-            <a href="#game-info">Game Info</a>
-            <a href="#about">About</a>
-            <a href="#marketplace">Marketplace</a>
-        </nav>
-
-        <div class="landing-content">
-            <h1 class="game-title" aria-label="Imaginarium">Imaginarium</h1>
-            <button id="get-started-btn" class="btn-get-started" aria-label="Get Started — begin onboarding">
-                Get Started
-            </button>
-        </div>
+        <button id="get-started-btn" class="btn-get-started" aria-label="Get Started — begin onboarding"></button>
     </div>
 
     <!-- ── Screen 2: Onboarding form ── -->
