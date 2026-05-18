@@ -102,28 +102,6 @@
            ═══════════════════════════════════════ ── */
         #landing-screen { z-index: 30; }
 
-        .landing-nav {
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: clamp(20px, 4vw, 48px);
-            padding: 20px 32px;
-        }
-
-        .landing-nav a {
-            font-family: 'Poppins', sans-serif;
-            font-size: clamp(13px, 1.6vw, 18px);
-            font-weight: 500;
-            color: rgba(255,255,255,0.9);
-            text-decoration: none;
-            letter-spacing: 0.04em;
-            transition: color 0.2s;
-        }
-        .landing-nav a:hover { color: #ffd737; }
 
         .landing-content {
             position: absolute;
@@ -460,7 +438,6 @@
 
         /* ── Responsive adjustments ── */
         @media (max-width: 480px) {
-            .landing-nav { gap: 18px; }
             .onboarding-card { border-radius: 14px; }
         }
     </style>
@@ -490,12 +467,6 @@
 
     <!-- ── Screen 1: Landing ── -->
     <div id="landing-screen" class="screen">
-        <nav class="landing-nav" aria-label="Site navigation">
-            <a href="#game-info">Game Info</a>
-            <a href="#about">About</a>
-            <a href="#marketplace">Marketplace</a>
-        </nav>
-
         <div class="landing-content">
             <button id="get-started-btn" class="btn-get-started" aria-label="Get Started — begin onboarding"></button>
         </div>
