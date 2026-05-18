@@ -110,14 +110,31 @@
             background-clip: text;
             letter-spacing: 0.02em;
             text-align: center;
-            /* text-shadow via filter since fill is transparent */
-            filter: drop-shadow(0 3px 12px rgba(200,120,0,0.45));
+            /* Layered shadows: warm amber glow + dark depth behind the gradient fill.
+               The dark shadow also suppresses any background text showing through. */
+            filter:
+                drop-shadow(0 2px 0px rgba(80,30,0,0.9))
+                drop-shadow(0 4px 18px rgba(200,120,0,0.55));
         }
 
         /* ── ═══════════════════════════════════════
                SCREEN 1 — LANDING
            ═══════════════════════════════════════ ── */
         #landing-screen { z-index: 30; }
+
+        /* Dark radial vignette that obscures the UI chrome baked into bg-landing.png
+           and improves title readability — standard game-UI contrast technique. */
+        #landing-screen::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(ellipse 80% 60% at 50% 42%,
+                rgba(0,0,0,0.68) 0%,
+                rgba(0,0,0,0.30) 55%,
+                transparent 100%);
+            pointer-events: none;
+            z-index: 0;
+        }
 
         .landing-nav {
             position: absolute;
@@ -185,11 +202,11 @@
             position: relative;
             z-index: 1;
             width: min(560px, calc(100vw - 40px));
-            background: rgba(179,146,17,0.38);
-            border: 3.5px solid rgba(255,215,55,0.48);
+            background: rgba(140,100,8,0.72);
+            border: 3.5px solid rgba(255,215,55,0.55);
             border-radius: 18px;
-            backdrop-filter: blur(8px);
-            -webkit-backdrop-filter: blur(8px);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
             padding: clamp(24px, 4vw, 36px) clamp(24px, 4vw, 38px);
             display: flex;
             flex-direction: column;
@@ -304,6 +321,28 @@
             z-index: 15;
         }
 
+        /* Full-viewport dark overlay for the loading screen.
+           bg-loading.png has both a title and a progress bar baked in.
+           Radial gradient covers the centre; linear gradient darkens the
+           lower portion where the baked-in bar appears (~68 % height). */
+        #loading-overlay::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background:
+                linear-gradient(to top,
+                    rgba(5,15,45,0.97) 0%,
+                    rgba(5,15,45,0.95) 20%,
+                    rgba(5,15,45,0.70) 42%,
+                    transparent       68%),
+                radial-gradient(ellipse 110% 80% at 50% 40%,
+                    rgba(5,15,45,0.88) 0%,
+                    rgba(5,15,45,0.50) 65%,
+                    transparent       100%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
         .loading-content {
             display: flex;
             flex-direction: column;
@@ -311,8 +350,13 @@
             gap: 10px;
             position: relative;
             z-index: 1;
-            padding: 0 24px;
+            padding: 36px clamp(24px, 5vw, 64px);
             text-align: center;
+            width: min(720px, 90vw);
+            background: rgba(5, 18, 55, 0.55);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border-radius: 20px;
         }
 
         #loading-status {
