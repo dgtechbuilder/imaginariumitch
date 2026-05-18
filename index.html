@@ -104,37 +104,18 @@
             font-size: clamp(36px, 13vw, 130px);
             margin: 0;
             line-height: 1;
-            background: linear-gradient(180deg, #ffd737 0%, #ffe57d 55%, #ffb800 100%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
+            color: #ffd737;
             letter-spacing: 0.02em;
             text-align: center;
-            /* Layered shadows: warm amber glow + dark depth behind the gradient fill.
-               The dark shadow also suppresses any background text showing through. */
-            filter:
-                drop-shadow(0 2px 0px rgba(80,30,0,0.9))
-                drop-shadow(0 4px 18px rgba(200,120,0,0.55));
+            text-shadow:
+                0 2px 0px rgba(80,30,0,0.9),
+                0 4px 18px rgba(200,120,0,0.55);
         }
 
         /* ── ═══════════════════════════════════════
                SCREEN 1 — LANDING
            ═══════════════════════════════════════ ── */
         #landing-screen { z-index: 30; }
-
-        /* Dark radial vignette that obscures the UI chrome baked into bg-landing.png
-           and improves title readability — standard game-UI contrast technique. */
-        #landing-screen::before {
-            content: '';
-            position: absolute;
-            inset: 0;
-            background: radial-gradient(ellipse 80% 60% at 50% 42%,
-                rgba(0,0,0,0.68) 0%,
-                rgba(0,0,0,0.30) 55%,
-                transparent 100%);
-            pointer-events: none;
-            z-index: 0;
-        }
 
         .landing-nav {
             position: absolute;
@@ -166,7 +147,10 @@
             gap: 40px;
             position: relative;
             z-index: 1;
-            padding: 0 24px;
+            padding: 40px 48px;
+            border-radius: 24px;
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
         }
 
         .btn-get-started {
@@ -636,7 +620,6 @@
     <!-- ── Screen 3: Loading / progress ── -->
     <div id="loading-overlay" class="screen screen--hidden">
         <div class="loading-content">
-            <h1 class="game-title" aria-label="Imaginarium">Imaginarium</h1>
             <p id="loading-status">Loading&hellip;</p>
             <div class="progress-track" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100">
                 <div id="progress-fill"></div>
