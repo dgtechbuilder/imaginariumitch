@@ -92,7 +92,7 @@
 
         /* ── Transition system ── */
         .screen--fade-in  { animation: fadeIn 0.55s ease forwards; }
-        .screen--fade-out { animation: fadeOut 0.45s ease forwards; }
+        .screen--fade-out { animation: fadeOut 0.45s ease forwards; pointer-events: none; }
 
         @keyframes fadeIn  { from { opacity: 0 } to { opacity: 1 } }
         @keyframes fadeOut { from { opacity: 1 } to { opacity: 0 } }
@@ -690,19 +690,28 @@
         var slowBanner     = document.getElementById('slow-banner');
 
         // ── Screen transitions ─────────────────────
+        // Per-screen pending hide timers; cleared before any new transition to
+        // prevent stale timeouts from adding screen--hidden at the wrong time.
+        var _hideTimers = {};
+
         function showScreen(id) {
             var screens = ['landing-screen', 'onboarding-screen', 'loading-overlay'];
             screens.forEach(function(sid) {
                 var el = document.getElementById(sid);
+                if (_hideTimers[sid]) { clearTimeout(_hideTimers[sid]); _hideTimers[sid] = null; }
                 if (sid === id) {
                     el.classList.remove('screen--hidden', 'screen--fade-out');
                     el.classList.add('screen--fade-in');
                 } else {
                     if (!el.classList.contains('screen--hidden')) {
+                        el.classList.remove('screen--fade-in');
                         el.classList.add('screen--fade-out');
-                        (function(elem) {
-                            setTimeout(function() { elem.classList.add('screen--hidden'); }, 480);
-                        })(el);
+                        _hideTimers[sid] = (function(elem, key) {
+                            return setTimeout(function() {
+                                elem.classList.add('screen--hidden');
+                                _hideTimers[key] = null;
+                            }, 480);
+                        })(el, sid);
                     }
                 }
             });
@@ -715,8 +724,15 @@
         function hideAllScreens() {
             ['landing-screen', 'onboarding-screen', 'loading-overlay'].forEach(function(sid) {
                 var el = document.getElementById(sid);
+                if (_hideTimers[sid]) { clearTimeout(_hideTimers[sid]); _hideTimers[sid] = null; }
+                el.classList.remove('screen--fade-in');
                 el.classList.add('screen--fade-out');
-                setTimeout(function() { el.classList.add('screen--hidden'); }, 480);
+                _hideTimers[sid] = (function(elem, key) {
+                    return setTimeout(function() {
+                        elem.classList.add('screen--hidden');
+                        _hideTimers[key] = null;
+                    }, 480);
+                })(el, sid);
             });
             appState = 'game';
         }
