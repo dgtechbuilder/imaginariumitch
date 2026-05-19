@@ -1,19 +1,48 @@
-const mockLeaderboard = [
-  { rank: 1, player: 'AcePlayer',  score: 9800 },
-  { rank: 2, player: 'StarGazer',  score: 8750 },
-  { rank: 3, player: 'NightOwl',   score: 7600 },
-  { rank: 4, player: 'SwiftFox',   score: 6500 },
-  { rank: 5, player: 'CosmicRay',  score: 5400 },
-  { rank: 6, player: 'DawnRider',  score: 4300 },
-  { rank: 7, player: 'IronWolf',   score: 3200 },
-  { rank: 8, player: 'LunaStrike', score: 2100 },
-  { rank: 9, player: 'EchoBlast',  score: 1050 },
-  { rank: 10, player: 'NewPlayer', score: 500  },
-]
+import db from '../db/client.js'
+import { leaderboardCache, recordHit, recordMiss } from '../cache/lru.js'
+
+const LEADERBOARD_QUERY = `
+  SELECT
+    p.name    AS player,
+    p.country AS country,
+    MAX(s.score) AS score,
+    RANK() OVER (ORDER BY MAX(s.score) DESC) AS rank
+  FROM scores s
+  JOIN players p ON p.id = s.player_id
+  GROUP BY s.player_id
+  ORDER BY score DESC
+  LIMIT 10
+`
+
+function fetchLeaderboard(reply) {
+  const cached = leaderboardCache.get('leaderboard')
+  if (cached) {
+    recordHit()
+    reply.header('X-Cache', 'HIT')
+    return cached
+  }
+
+  recordMiss()
+  const rows = db.prepare(LEADERBOARD_QUERY).all()
+  leaderboardCache.set('leaderboard', rows)
+  reply.header('X-Cache', 'MISS')
+  return rows
+}
 
 export default async function leaderboardRoute(fastify) {
-  fastify.get('/leaderboard', async (request, reply) => {
-    reply.header('Cache-Control', 'public, max-age=10')
-    return { leaderboard: mockLeaderboard, total: mockLeaderboard.length }
-  })
+  const handler = async (_request, reply) => {
+    reply.header('Cache-Control', 'public, max-age=30, stale-while-revalidate=60')
+    const rows = fetchLeaderboard(reply)
+    return { leaderboard: rows, total: rows.length }
+  }
+
+  // New canonical route
+  fastify.get('/api/leaderboard', {
+    config: { rateLimit: { max: 60, timeWindow: '1 minute' } },
+  }, handler)
+
+  // Legacy alias — preserves existing Playwright tests
+  fastify.get('/leaderboard', {
+    config: { rateLimit: { max: 60, timeWindow: '1 minute' } },
+  }, handler)
 }
