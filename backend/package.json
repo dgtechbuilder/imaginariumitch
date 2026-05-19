@@ -10,7 +10,7 @@
     "test": "npx playwright test"
   },
   "engines": {
-    "node": ">=18.0.0"
+    "node": ">=18.0.0 <26"
   },
   "dependencies": {
     "@fastify/compress": "^8.0.0",
