@@ -442,6 +442,7 @@
             .onboarding-card { border-radius: 14px; }
         }
     </style>
+    <script src="/api-client.js"></script>
 </head>
 <body>
 
@@ -804,6 +805,20 @@
             // Persist profile
             var profile = { name: name, country: country, gender: gender, age: age };
             try { localStorage.setItem('imaginarium_profile', JSON.stringify(profile)); } catch(e) {}
+
+            // Fire-and-forget: sync profile to backend; stores returned player_id in localStorage
+            if (window.ImaginariumAPI) {
+                window.ImaginariumAPI.post('/api/profile', { name: name, country: country, gender: gender, age: age })
+                    .then(function(result) {
+                        if (result && result.player_id) {
+                            try {
+                                var saved = JSON.parse(localStorage.getItem('imaginarium_profile') || '{}');
+                                saved.player_id = result.player_id;
+                                localStorage.setItem('imaginarium_profile', JSON.stringify(saved));
+                            } catch(e) {}
+                        }
+                    });
+            }
 
             _mp.track('onboarding_completed', {
                 country: country,

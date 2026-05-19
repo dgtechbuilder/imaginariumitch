@@ -34,6 +34,9 @@ sysinfo.txt
 node_modules/
 npm-debug.log*
 
+# SQLite database (use Render Disk in production)
+backend/data/
+
 # Claude Code / MCP
 .claude/auth.json
 .claude/*.key
