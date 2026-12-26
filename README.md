@@ -38,3 +38,11 @@ The workflow verifies all required build artifacts exist and reports sizes befor
 ## License
 
 MIT — see [LICENSE](LICENSE)
+
+## Game controllers
+
+Connect a controller and press any button: Xbox, PlayStation, Nintendo Switch, 8BitDo and other USB pads, and clip-on phone
+controllers all work, with the right button names on screen. Select (or F2) lists the controls and sets up a controller whose
+buttons come out mixed up. Keyboard and touch still work. The compiled Unity build listens to the keyboard and mouse, so `unity-pads.js` turns the
+controller into those: left stick walks, A interacts, the right stick moves a pointer. `pad.js` reads the controllers. Keep both
+(and their script tags in `index.html`) when a new build is dropped in.

@@ -850,5 +850,16 @@
             }
         });
     </script>
+    <!-- Game controllers: pad.js reads them, unity-pads.js turns them into the keys and mouse this build listens to -->
+    <script src="pad.js"></script>
+    <script>
+        window.UNITY_PADS = {
+            menu: function() { return document.querySelector('#error-screen.visible') || document.querySelector('.screen:not(.screen--hidden):not(.screen--fade-out)'); },
+            first: ['#get-started-btn', '#field-name'],
+            a: 'KeyE', x: 'Space', y: 'Space',
+            rows: [['Interact', '{0} or {2}', 'E or Space']]
+        };
+    </script>
+    <script src="unity-pads.js"></script>
 </body>
 </html>
